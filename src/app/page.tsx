@@ -1,65 +1,122 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import { Form, Input, Button, Card, message, Tabs, Upload, Typography } from "antd";
+import { UserOutlined, LockOutlined, UploadOutlined, FileTextOutlined } from "@ant-design/icons";
+import { useRouter } from "next/navigation";
+
+const { Title, Text } = Typography;
 
 export default function Home() {
+  const [loading, setLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState("login");
+  const router = useRouter();
+
+  const onLogin = async (values: { email: string; password: string }) => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(values),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("email", data.email);
+        message.success("登录成功");
+        router.push("/dashboard");
+      } else {
+        message.error(data.error);
+      }
+    } catch {
+      message.error("登录失败");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const onRegister = async (values: { email: string; password: string }) => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(values),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("email", data.email);
+        message.success("注册成功");
+        router.push("/dashboard");
+      } else {
+        message.error(data.error);
+      }
+    } catch {
+      message.error("注册失败");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const tabItems = [
+    {
+      key: "login",
+      label: "登录",
+      children: (
+        <Form onFinish={onLogin} layout="vertical">
+          <Form.Item name="email" rules={[{ required: true, message: "请输入邮箱" }]}>
+            <Input prefix={<UserOutlined />} placeholder="邮箱" size="large" />
+          </Form.Item>
+          <Form.Item name="password" rules={[{ required: true, message: "请输入密码" }]}>
+            <Input.Password prefix={<LockOutlined />} placeholder="密码" size="large" />
+          </Form.Item>
+          <Button type="primary" htmlType="submit" size="large" block loading={loading}>
+            登录
+          </Button>
+        </Form>
+      ),
+    },
+    {
+      key: "register",
+      label: "注册",
+      children: (
+        <Form onFinish={onRegister} layout="vertical">
+          <Form.Item name="email" rules={[{ required: true, message: "请输入邮箱" }]}>
+            <Input prefix={<UserOutlined />} placeholder="邮箱" size="large" />
+          </Form.Item>
+          <Form.Item name="password" rules={[{ required: true, message: "请输入密码" }]}>
+            <Input.Password prefix={<LockOutlined />} placeholder="密码" size="large" />
+          </Form.Item>
+          <Button type="primary" htmlType="submit" size="large" block loading={loading}>
+            注册
+          </Button>
+        </Form>
+      ),
+    },
+  ];
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div className="flex flex-col flex-1 items-center justify-center bg-gradient-to-b from-blue-50 to-white p-8">
+      <Card className="w-full max-w-md shadow-lg">
+        <div className="text-center mb-8">
+          <FileTextOutlined className="text-4xl text-blue-500 mb-4" />
+          <Title level={2}>AI简历优化器</Title>
+          <Text type="secondary">智能优化简历，轻松通过ATS筛选</Text>
+        </div>
+
+        <Tabs
+          activeKey={activeTab}
+          onChange={setActiveTab}
+          items={tabItems}
+          centered
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </Card>
+
+      <Text type="secondary" className="mt-8 text-sm">
+        上传简历 → AI优化 → 获取高分
+      </Text>
     </div>
   );
 }
